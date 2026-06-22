@@ -1,0 +1,61 @@
+import os
+import json
+import glob
+import pandas as pd
+from sklearn.preprocessing import LabelEncoder
+
+# 1. 파일 경로 설정
+# 제시해주신 경로 내의 모든 json 파일을 찾습니다.
+json_path = "/root/testAnything/pytorch2/046.공감형 대화/01-1.정식개방데이터/Training/02.라벨링데이터/*json"
+json_files = glob.glob(json_path)
+if not json_files:
+    print("지정된 경로에 JSON 파일이 없습니다. 경로를 다시 확인해주세요.")
+    # 특정 폴더 안의 파일 하나만 테스트해보고 싶다면 아래처럼 직접 지정도 가능합니다.
+    # json_files = ["/root/testAnything/pytorch2/046.공감형 대화/01-1.정식개방데이터/Training/02.라벨링데이터/원하는파일이름.json"]
+
+# 데이터를 담을 리스트
+all_dialogues = []
+
+# 2. 모든 JSON 파일 읽기 및 데이터 추출
+for file_path in json_files:
+    with open(file_path, 'r', encoding='utf-8') as f:
+        data = json.load(f)
+        
+        # ※ 데이터셋의 실제 key 구조에 따라 아래 반복문은 수정이 필요할 수 있습니다.
+        # 일반적인 AI 허브 대화 데이터셋 구조 예시:
+        for dialogue in data:
+            # 대화 ID나 기본 정보 추출
+            dialogue_id = dialogue.get('dialogue_id', '')
+            
+            # 대화 내부의 발화(utterances) 루프
+            for utterance in dialogue.get('utterances', []):
+                text = utterance.get('text', '')          # 대화 내용
+                emotion = utterance.get('emotion', '')    # 감정 라벨 (예: 기쁨, 당황, 슬픔)
+                
+                if text and emotion:  # 텍스트와 감정이 모두 있는 경우만 저장
+                    all_dialogues.append({
+                        'dialogue_id': dialogue_id,
+                        'text': text,
+                        'emotion': emotion
+                    })
+
+# 3. 데이터프레임 변환
+df = pd.DataFrame(all_dialogues)
+print(f"총 {len(df)}개의 발화 데이터를 불러왔습니다.")
+print("\n--- 원본 데이터 샘플 ---")
+print(df.head())
+
+# 4. 감정형(Categorical) 데이터 전처리
+
+# 방법 A: 레이블 인코딩 (Label Encoding) -> 감정을 0, 1, 2... 숫자로 변환 (딥러닝 모델의 loss 계산용으로 흔히 사용)
+le = LabelEncoder()
+df['emotion_label'] = le.fit_transform(df['emotion'])
+
+print("\n--- 레이블 인코딩 결과 ---")
+print(df[['emotion', 'emotion_label']].drop_duplicates().reset_index(drop=True))
+
+# 방법 B: 원-핫 인코딩 (One-Hot Encoding) -> 각 감정별 컬럼 생성 (0 또는 1)
+df_onehot = pd.get_dummies(df, columns=['emotion'], drop_first=False)
+
+print("\n--- 원-핫 인코딩 결과 샘플 ---")
+print(df_onehot.head())

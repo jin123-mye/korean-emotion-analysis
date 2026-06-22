@@ -1,0 +1,17 @@
+사용 장치: mps
+학습 시작!
+Epoch   1 | Train Loss: 1.3415 | Val Loss: 1.2401 | Val Acc: 48.15%
+Epoch   2 | Train Loss: 1.1748 | Val Loss: 1.2365 | Val Acc: 48.46%
+Epoch   3 | Train Loss: 1.0371 | Val Loss: 1.2888 | Val Acc: 47.73%
+Epoch   4 | Train Loss: 0.8373 | Val Loss: 1.4257 | Val Acc: 47.05%
+Epoch   5 | Train Loss: 0.6103 | Val Loss: 1.6691 | Val Acc: 46.48%
+Epoch   6 | Train Loss: 0.4407 | Val Loss: 1.9566 | Val Acc: 45.60%
+Epoch   7 | Train Loss: 0.2898 | Val Loss: 2.3114 | Val Acc: 45.72%
+Epoch   8 | Train Loss: 0.2240 | Val Loss: 2.5433 | Val Acc: 45.49%
+Epoch   9 | Train Loss: 0.1875 | Val Loss: 2.7382 | Val Acc: 45.23%
+Epoch  10 | Train Loss: 0.1608 | Val Loss: 2.9272 | Val Acc: 45.33%
+Epoch  11 | Train Loss: 0.1280 | Val Loss: 3.1285 | Val Acc: 45.28%
+Epoch  12 | Train Loss: 0.1146 | Val Loss: 3.2517 | Val Acc: 45.53%
+Early Stopping! (epoch 12)
+
+학습 완료 및 저장!

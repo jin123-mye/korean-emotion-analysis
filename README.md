@@ -48,7 +48,8 @@ check_data.py / preprocess.py / vectorize.py / train_model.py / evaluate.py
 
 pytorch2_1/         2차 BERT 임베딩 실험 코드 모음 (여러 버전 시도 포함)
 성능평가/            BERT + Enhanced MLP 최종 성능 평가/시각화 스크립트
-수정파일/            학습 스크립트 수정본
+수정파일/            1차(TF-IDF) 파이프라인 개선 실험본 (모델 구조 + 벡터화 방식 수정)
+수정파일/embedding/  위 개선 실험용 TF-IDF 벡터·레이블 데이터 (자체 포함, 재생성 불필요)
 
 *.pdf, *.pptx        팀 보고서 · 발표자료 · 인수인계 문서
 md 파일/             발표 대본, 예상 질문 등 보조 문서
@@ -74,6 +75,39 @@ evaluate.py           테스트셋 평가 → classification_report, confusion_m
 `pytorch2_1/`에서 BERT CLS 임베딩(768차원)을 추출하고, `성능평가/evaluate_bert_mlp.py`에서
 `EnhancedEmotionMLP`(768→1024→256→64→6, LayerNorm+GELU)를 평가합니다.
 8:2 층화 분할(stratify, random_state=42)을 학습 때와 동일하게 재현해 검증셋을 평가합니다.
+
+## 1차 파이프라인 개선 실험 (`수정파일/`)
+
+`수정파일/`에는 1차(TF-IDF) 파이프라인을 개선해본 실험본이 들어 있습니다. 원본
+`vectorize.py` / `train_model.py`와 비교했을 때 아래가 다릅니다.
+
+| 항목 | 원본 (루트) | 개선 실험본 (`수정파일/`) |
+|---|---|---|
+| TF-IDF n-gram | 1-gram | 1~2-gram (`ngram_range=(1,2)`) |
+| TF-IDF 옵션 | `max_features=10000, min_df=2` | `max_features=10000, min_df=3, max_df=0.9, sublinear_tf=True` |
+| 형태소 품사 범위 | 명사/형용사/동사/부사(NNG,NNP,VA,VV,MAG) | 위 + 감탄사·어근·부정표현·어미 등 확장 |
+| MLP 구조 | 10000→256→128→64→5 | 10000→256→64→5 (LayerNorm+GELU+Dropout) |
+| 최적화 | Adam + ReduceLROnPlateau | AdamW(weight_decay) + CosineAnnealingLR + label smoothing(0.05) |
+| 학습 데이터 규모 | 154,225건 (균형 조정 후) | 25,456건 (균형 조정 전, 클래스별 3,062~6,113건) |
+
+`수정파일/embedding/`에는 이 실험본 전용 TF-IDF 벡터(`X_*.npz`)와 레이블(`y_*.npy`)이
+함께 들어 있어 — `train_model_new.py`를 코드 수정 없이 그대로 재현 실행할 수 있습니다.
+(루트의 `X_train.npz` 등과는 표본 수·해시가 달라 별도 데이터셋입니다. 클래스 분포가
+원본만큼 균등하지 않은 것으로 보아, 균형 조정(`preprocess.py`의 클래스 균형 조정 단계)을
+적용하기 전 단계의 데이터로 추정됩니다 — **확인 필요**.)
+
+> **이 실험본의 정량 성능(Accuracy/F1)은 이 저장소 기준 확인되지 않았습니다.**
+> 학습 로그나 결과 지표 파일이 남아있지 않아, 실제로 원본보다 성능이 개선되었는지는
+> 아래 실행 방법으로 직접 재현해 확인이 필요합니다 — **확인 필요** (추정 기반 설명 아님,
+> 단순히 미실측 상태).
+
+재현 실행:
+```bash
+cd 수정파일
+python train_model_new.py   # 같은 폴더의 embedding/ 데이터를 그대로 사용
+```
+(원본 스크립트의 경로는 학습 서버 기준 절대경로(`/root/testAnything/...`)로 되어 있어
+다른 환경에서 돌리려면 경로를 상대경로로 바꿔야 합니다.)
 
 ## 성능
 
